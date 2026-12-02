@@ -14,23 +14,20 @@ Larpify is an iPhone app that takes a still image (a PNG, JPEG, WebP or HEIC) an
 
 ## How it works
 
-```
- iPhone app                       Backend (Google Cloud Run)              AI video model
- ──────────                       ──────────────────────────              ──────────────
- 1. Pick a photo
- 2. Keep the original as a
-    high-quality HEIC still
- 3. Upload a small resized   ──▶  4. Verify the upload, queue a job  ──▶  5. Generate ~2 s of
-    JPEG reference                                                        motion from the
-                                                                          reference image
-                             ◀──  6. Store the result briefly,       ◀──
-                                     hand back a short-lived link
- 7. Download and verify the clip
- 8. Build the Live Photo pair:
-    HEIC still + silent MOV with
-    matching identifiers
- 9. Validate it with Apple's
-    PHLivePhoto, then save to Photos
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as iPhone app
+    participant API as Backend (Cloud Run)
+    participant AI as AI video model
+    App->>App: Pick a photo, keep the original as a HEIC still
+    App->>API: Upload a small resized JPEG reference
+    API->>API: Verify the upload and queue a job
+    API->>AI: Ask for about 2 seconds of natural motion
+    AI-->>API: Generated clip
+    API-->>App: Short-lived download link
+    App->>App: Verify the clip, build HEIC + silent MOV pair
+    App->>App: Validate with PHLivePhoto, save to Photos
 ```
 
 1. **Import.** You choose a photo from Photos or Files. The app reads the first frame, applies orientation, normalises colour, and keeps the original locally as a full-resolution HEIC still. Only a resized JPEG reference (up to 1280×720) ever leaves the phone, and only when you tap Animate.
